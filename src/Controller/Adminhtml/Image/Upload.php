@@ -2,111 +2,30 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\CatalogProductOptionInfo\Controller\Adminhtml\Image;
-
-use FeWeDev\Base\Arrays;
-use Infrangible\Core\Controller\Adminhtml\Json;
-use Infrangible\Core\Helper\Stores;
-use Magento\Catalog\Model\ImageUploader;
-use Magento\Framework\App\Action\Context;
-use Magento\Framework\Exception\LocalizedException;
-use Psr\Log\LoggerInterface;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
-class Upload extends Json
+
+namespace Infrangible\CatalogProductOptionInfo\Controller\Adminhtml\Image;
+
+use Infrangible\Core\Controller\Adminhtml\ImageUpload;
+
+/**
+ * Uploads the image for the info box of an option or an option value.
+ */
+class Upload extends ImageUpload
 {
-    /** @var ImageUploader */
-    protected $imageUploader;
+    public const ADMIN_RESOURCE = 'Magento_Catalog::products';
 
-    /** @var Stores */
-    protected $storeHelper;
-
-    public function __construct(
-        Arrays $arrays,
-        \FeWeDev\Base\Json $json,
-        Context $context,
-        LoggerInterface $logging,
-        ImageUploader $imageUploader,
-        Stores $storeHelper
-    ) {
-        parent::__construct(
-            $arrays,
-            $json,
-            $context,
-            $logging
-        );
-
-        $this->imageUploader = $imageUploader;
-        $this->storeHelper = $storeHelper;
-    }
-
-    public function execute()
+    /**
+     * Returns the directory of the images in the media directory.
+     *
+     * @return string
+     */
+    protected function getDirectory(): string
     {
-        foreach ($_FILES as $fileId => $fileInfo) {
-            foreach (['name', 'full_path', 'type', 'tmp_name', 'error', 'size'] as $key) {
-                if (array_key_exists(
-                    $key,
-                    $fileInfo
-                )) {
-                    $fileInfoKey = $fileInfo[ $key ];
-
-                    if (array_key_exists(
-                        'options',
-                        $fileInfoKey
-                    )) {
-                        foreach ($fileInfoKey[ 'options' ] as $options) {
-                            if (array_key_exists(
-                                'values',
-                                $options
-                            )) {
-                                foreach ($options[ 'values' ] as $value) {
-                                    if (array_key_exists(
-                                        'image',
-                                        $value
-                                    )) {
-                                        $_FILES[ $fileId ][ $key ] = $value[ 'image' ];
-                                    }
-                                }
-                            } elseif (array_key_exists(
-                                'image',
-                                $options
-                            )) {
-                                $_FILES[ $fileId ][ $key ] = $options[ 'image' ];
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        try {
-            $fileIds = array_keys($_FILES);
-            $fileId = reset($fileIds);
-
-            $result = $this->imageUploader->saveFileToTmpDir($fileId);
-            $imageName = $this->imageUploader->moveFileFromTmp(
-                $result[ 'name' ],
-                true
-            );
-
-            $this->setResponseValues(
-                [
-                    'name'      => basename($imageName),
-                    'full_path' => $imageName,
-                    'type'      => $result[ 'type' ],
-                    'tmp_name'  => $imageName,
-                    'error'     => $result[ 'error' ],
-                    'size'      => $result[ 'size' ],
-                    'file'      => basename($imageName),
-                    'url'       => $this->storeHelper->getMediaUrl() . $imageName,
-                ]
-            );
-        } catch (LocalizedException $exception) {
-            $this->setResponseValues(['error' => $exception->getMessage(), 'errorcode' => $exception->getCode()]);
-        }
+        return 'wysiwyg/custom_options';
     }
 }

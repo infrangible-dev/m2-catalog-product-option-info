@@ -2,36 +2,39 @@
 
 declare(strict_types=1);
 
-use Infrangible\CatalogProductOptionInfo\Block\Product\View\Options\Info\DefaultType;
-use Magento\Framework\View\TemplateEngine\Php;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
 
-/** @var Php $this */
+use Infrangible\CatalogProductOptionInfo\Block\Product\View\Options\Info\DefaultType;
+use Magento\Framework\Escaper;
+
+/** @var Escaper $escaper */
 /** @var DefaultType $block */
 
 $option = $block->getOption();
-$optionValues = $option->getValues();
+$imageUrl = $block->getImageUrl();
 ?>
-
 <?php if ($block->hasInfo()): ?>
     <div class="option-info"
-         id="option-info-<?= $option->getId(); ?>"
-         style="display: none; <?php if ($option->getData('image')): ?>background-image: url('<?= $option->getData('image')[0]['url']; ?>');<?php endif; ?>">
-        <div class="option-info-content">
-            <label><?= $option->getData('headline'); ?></label>
-            <p><?= $option->getData('description'); ?></p>
-        </div>
+         id="option-info-<?= $escaper->escapeHtmlAttr($option->getId()) ?>"
+         role="tooltip"
+         style="display: none;<?php if ($imageUrl): ?>
+             background-image: url('<?= $escaper->escapeHtmlAttr($imageUrl) ?>');<?php endif; ?>">
+        <?php if ($block->hasText()): ?>
+            <div class="option-info-content">
+                <div class="option-info-headline">
+                    <?= /* @noEscape */ $escaper->escapeHtml($block->getHeadline(), $block->getAllowedTags()) ?>
+                </div>
+                <div class="option-info-description">
+                    <?= /* @noEscape */ $escaper->escapeHtml($block->getDescription(), $block->getAllowedTags()) ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 <?php endif; ?>
-
-<?php if ($optionValues !== null): ?>
-    <?php foreach ($optionValues as $optionValue): ?>
-        <?= $block->getOptionValueInfoHtml($optionValue); ?>
-    <?php endforeach; ?>
-<?php endif; ?>
-
+<?php foreach ($option->getValues() ?? [] as $optionValue): ?>
+    <?= /* @noEscape */ $block->getOptionValueInfoHtml($optionValue) ?>
+<?php endforeach; ?>

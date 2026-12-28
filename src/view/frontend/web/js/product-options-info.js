@@ -1,170 +1,214 @@
 /**
  * @author      Andreas Knollmann
- * @copyright   Copyright (c) 2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
 
 define([
     'jquery',
-    'domReady',
-    'dropdownDialog'
-], function ($, domReady) {
+    'jquery-ui-modules/widget'
+], function ($) {
     'use strict';
 
-    const globalOptions = {
-        elementIdentifier: null,
-        infoContainerIdentifier: null,
-        infoLabelIdentifier: [
-            'div.field >label >span',
-            'div.field.date >fieldset >legend >span'
-        ]
-    };
-
-    $.widget('mage.productOptionsInfo', {
-        options: globalOptions,
-
-        _create: function createProductOptionsInfo() {
+    // $.widget() returns the constructor, which is $.infrangible.productOptionsInfo
+    return $.widget('infrangible.productOptionsInfo', {
+        options: {
+            labelSelector: '.field:not(.choice) > label > span, .field > fieldset > legend > span',
+            triggerClass: 'product-option-info-trigger',
+            dialogClass: 'product-option-info-dialog'
         },
 
-        _init: function initProductOptionsInfo() {
+        /**
+         * Moves the info boxes to their options, and opens them with the mouse, the keyboard or a touch.
+         */
+        _create: function () {
             const self = this;
 
-            let elementIdentifier = self.options.elementIdentifier;
+            this.openInfo = null;
+            this.openSource = null;
 
-            if (elementIdentifier === null) {
-                elementIdentifier = self.element;
-            }
+            this.element.find('[data-option-id]').each(function () {
+                self._prepareOption($(this), $(this).data('option-id'));
+            });
 
-            let infoContainerIdentifier = self.options.infoContainerIdentifier;
-
-            if (infoContainerIdentifier === null) {
-                infoContainerIdentifier = self.element;
-            }
-
-            domReady(function() {
-                $.each(self.getInfoLabelIdentifier(), function (index, identifier) {
-                    const infoElements = $(identifier, elementIdentifier);
-
-                    infoElements.each(function () {
-                        const infoTrigger = $(this);
-                        const optionWrapper = infoTrigger.closest('.field-wrapper');
-                        const optionId = optionWrapper.data('option-id');
-                        const infoContent = $('#option-info-' + optionId, infoContainerIdentifier);
-
-                        if (infoContent.length > 0) {
-                            infoTrigger.addClass('product-option-info-trigger');
-
-                            infoContent.dropdownDialog({
-                                appendTo: '[data-option-id=' + optionId + ']',
-                                triggerTarget: '[data-option-id=' + optionId + '] .product-option-info-trigger',
-                                triggerEvent: 'mouseenter',
-                                timeout: 0,
-                                closeOnMouseLeave: true,
-                                closeOnEscape: true,
-                                triggerClass: 'active',
-                                buttons: []
-                            });
-                        }
-                    });
-                });
-
-                $('div.field select', elementIdentifier).each(function() {
-                    const optionSelectElement = $(this);
-                    const optionWrapper = optionSelectElement.closest('.field-wrapper');
-                    const optionId = optionWrapper.data('option-id');
-
-                    optionSelectElement.on('select2:open', function (event) {
-                        const select = $(event.target);
-
-                        setTimeout(function(){
-                            select.parent().find('.select2-container .select2-results ul li').each(function() {
-                                const optionValueElement = $(this);
-                                const optionElementId = optionValueElement.data('select2-id');
-
-                                if (optionElementId.indexOf('result') !== -1) {
-                                    const optionValueId = optionElementId.substring(optionElementId.lastIndexOf('-') + 1);
-
-                                    const infoContent = $('#option-value-info-' + optionId + '-' + optionValueId,
-                                        infoContainerIdentifier);
-
-                                    if (infoContent.length > 0) {
-                                        optionValueElement.addClass('product-option-info-trigger');
-
-                                        infoContent.dropdownDialog({
-                                            appendTo: '[data-option-id=' + optionId + '] .field .control',
-                                            triggerEvent: 'mouseenter',
-                                            timeout: 0,
-                                            closeOnMouseLeave: true,
-                                            closeOnEscape: true,
-                                            triggerClass: 'active',
-                                            buttons: []
-                                        });
-
-                                        optionValueElement.on('mouseenter', function() {
-                                            infoContent.dropdownDialog('open');
-                                        });
-
-                                        optionValueElement.on('mouseleave', function() {
-                                            infoContent.dropdownDialog('close');
-                                        });
-
-                                        optionSelectElement.on('select2:select', function() {
-                                            infoContent.dropdownDialog('close');
-                                        });
-                                    }
-                                }
-                            });
-                            select.parent().find('.select2-container .select2-results ul li');
-                        }, 250);
-                    });
-                });
-
-                $('div.field div.options-list div.field.choice', elementIdentifier).each(function() {
-                    const optionSelectElement = $(this);
-                    const optionWrapper = optionSelectElement.closest('.field-wrapper');
-                    const optionId = optionWrapper.data('option-id');
-
-                    if (optionId) {
-                        let optionValueId = null;
-
-                        const radioButtonElement = optionSelectElement.find('input[type="radio"]');
-                        if (radioButtonElement.length > 0) {
-                            optionValueId = radioButtonElement.val();
-                        }
-
-                        const checkboxButtonElement = optionSelectElement.find('input[type="checkbox"]');
-                        if (checkboxButtonElement.length > 0) {
-                            optionValueId = checkboxButtonElement.val();
-                        }
-
-                        if (optionValueId) {
-                            const infoContent = $('#option-value-info-' + optionId + '-' + optionValueId,
-                                infoContainerIdentifier);
-
-                            if (infoContent.length > 0) {
-                                infoContent.dropdownDialog({
-                                    appendTo: '[data-option-id=' + optionId + '] .field .control',
-                                    triggerTarget: optionSelectElement,
-                                    triggerEvent: 'mouseenter',
-                                    timeout: 0,
-                                    closeOnMouseLeave: true,
-                                    closeOnEscape: true,
-                                    triggerClass: 'active',
-                                    buttons: []
-                                });
-
-                                optionSelectElement.addClass('product-option-info-trigger');
-                            }
-                        }
-                    }
-                });
+            this._on(this.document, {
+                pointerdown: '_onPointerDown',
+                keydown: '_onKeyDown'
             });
         },
 
-        getInfoLabelIdentifier: function getInfoLabelIdentifier() {
-            return this.options.infoLabelIdentifier;
+        /**
+         * Connects the label and the values of an option with their info boxes.
+         *
+         * @param {jQuery} option
+         * @param {Number} optionId
+         */
+        _prepareOption: function (option, optionId) {
+            const self = this,
+                info = $('#option-info-' + optionId),
+                label = option.find(this.options.labelSelector).first();
+
+            if (info.length && label.length) {
+                this._moveInfo(option, info);
+                label.attr('tabindex', 0);
+                this._addTrigger(label, label, info);
+            }
+
+            option.find('.field.choice').each(function () {
+                const choice = $(this),
+                    input = choice.find('input[type="radio"], input[type="checkbox"]').first(),
+                    valueInfo = self._getValueInfo(optionId, input.val());
+
+                if (valueInfo.length) {
+                    self._moveInfo(option, valueInfo);
+                    self._addTrigger(choice, input, valueInfo);
+                }
+            });
+
+            this._prepareSelect2(option, optionId);
+        },
+
+        /**
+         * Opens the info boxes of the values in a list with Select2, which creates its entries each time it is opened.
+         *
+         * @param {jQuery} option
+         * @param {Number} optionId
+         */
+        _prepareSelect2: function (option, optionId) {
+            const self = this,
+                prefix = 'select2-select_' + optionId + '-result-';
+
+            option.on('mouseenter', '.select2-results__option', function () {
+                const entryId = this.id || '',
+                    info = self._getValueInfo(optionId, entryId.substring(entryId.lastIndexOf('-') + 1));
+
+                if (entryId.indexOf(prefix) === 0 && info.length) {
+                    self._moveInfo(option, info);
+                    $(this).addClass(self.options.triggerClass);
+                    self._open(info, 'pointer');
+                }
+            });
+
+            option.on('mouseleave', '.select2-results__option', function () {
+                self._close('pointer');
+            });
+
+            option.on('select2:close', function () {
+                self._close();
+            });
+        },
+
+        /**
+         * Returns the info box of a value.
+         *
+         * @param {Number} optionId
+         * @param {String} valueId
+         * @returns {jQuery}
+         */
+        _getValueInfo: function (optionId, valueId) {
+            return /^\d+$/.test(valueId) ? $('#option-value-info-' + optionId + '-' + valueId) : $();
+        },
+
+        /**
+         * Moves an info box to its option, where it is positioned.
+         *
+         * @param {jQuery} option
+         * @param {jQuery} info
+         */
+        _moveInfo: function (option, info) {
+            if (!info.parent().hasClass(this.options.dialogClass)) {
+                $('<div>').addClass(this.options.dialogClass).append(info).appendTo(option);
+            }
+        },
+
+        /**
+         * Opens an info box with an element.
+         *
+         * @param {jQuery} trigger
+         * @param {jQuery} focusElement the element for the keyboard
+         * @param {jQuery} info
+         */
+        _addTrigger: function (trigger, focusElement, info) {
+            const self = this,
+                describedBy = focusElement.attr('aria-describedby');
+
+            trigger.addClass(this.options.triggerClass).data('option-info', info);
+            focusElement.attr('aria-describedby', (describedBy ? describedBy + ' ' : '') + info.attr('id'));
+
+            trigger.on('pointerenter', function (event) {
+                if (event.originalEvent.pointerType !== 'touch') {
+                    self._open(info, 'pointer');
+                }
+            });
+
+            trigger.on('pointerleave', function (event) {
+                if (event.originalEvent.pointerType !== 'touch') {
+                    self._close('pointer');
+                }
+            });
+
+            trigger.on('pointerup', function (event) {
+                if (event.originalEvent.pointerType === 'touch') {
+                    self._open(info, 'touch');
+                }
+            });
+
+            focusElement.on('focus', function () {
+                if (this.matches(':focus-visible')) {
+                    self._open(info, 'focus');
+                }
+            });
+
+            focusElement.on('blur', function () {
+                self._close('focus');
+            });
+        },
+
+        /**
+         * Opens an info box, and closes the one that was open before.
+         *
+         * @param {jQuery} info
+         * @param {String} source
+         */
+        _open: function (info, source) {
+            this._close();
+            this.openInfo = info.show();
+            this.openSource = source;
+        },
+
+        /**
+         * Closes the open info box.
+         *
+         * @param {String} [source] only closes an info box that was opened with this source
+         */
+        _close: function (source) {
+            if (this.openInfo && (!source || source === this.openSource)) {
+                this.openInfo.hide();
+                this.openInfo = null;
+                this.openSource = null;
+            }
+        },
+
+        /**
+         * Closes the info box with the next touch, except for one of its links.
+         *
+         * @param {jQuery.Event} event
+         */
+        _onPointerDown: function (event) {
+            if (this.openSource === 'touch' && !$(event.target).closest('a', this.openInfo[0]).length) {
+                this._close();
+            }
+        },
+
+        /**
+         * Closes the info box with the escape key.
+         *
+         * @param {jQuery.Event} event
+         */
+        _onKeyDown: function (event) {
+            if (event.key === 'Escape') {
+                this._close();
+            }
         }
     });
-
-    return $.mage.productOptionsInfo;
 });

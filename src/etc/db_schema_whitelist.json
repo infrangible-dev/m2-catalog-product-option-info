@@ -1,0 +1,40 @@
+{
+    "catalog_product_option_info": {
+        "column": {
+            "id": true,
+            "option_id": true,
+            "store_id": true,
+            "headline": true,
+            "description": true,
+            "image": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "CAT_PRD_OPT_INFO_OPT_ID_CAT_PRD_OPT_OPT_ID": true,
+            "CATALOG_PRODUCT_OPTION_INFO_STORE_ID_STORE_STORE_ID": true
+        },
+        "index": {
+            "CATALOG_PRODUCT_OPTION_INFO_OPTION_ID": true,
+            "CATALOG_PRODUCT_OPTION_INFO_STORE_ID": true
+        }
+    },
+    "catalog_product_option_type_info": {
+        "column": {
+            "id": true,
+            "option_type_id": true,
+            "store_id": true,
+            "headline": true,
+            "description": true,
+            "image": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_D5FC0000538C0E4E0A32DE6DFB3790B2": true,
+            "CATALOG_PRODUCT_OPTION_TYPE_INFO_STORE_ID_STORE_STORE_ID": true
+        },
+        "index": {
+            "CATALOG_PRODUCT_OPTION_TYPE_INFO_OPTION_TYPE_ID": true,
+            "CATALOG_PRODUCT_OPTION_TYPE_INFO_STORE_ID": true
+        }
+    }
+}

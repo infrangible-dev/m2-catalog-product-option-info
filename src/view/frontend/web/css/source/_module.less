@@ -1,86 +1,68 @@
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
 
+@option-info__background: #fff;
+@option-info__border-color: #ccc;
+@option-info-text__background: rgba(255, 255, 255, .85);
+
 & when (@media-common = true) {
-    #product-options-wrapper {
-        .field {
-            label {
-                span.product-option-info-trigger {
-                    cursor: help;
-                }
-            }
-
-            > .control {
-                select {
-                    option.product-option-info-trigger {
-                        cursor: help;
-                    }
-                }
-
-                .select2-container {
-                    .select2-results {
-                        ul {
-                            li.product-option-info-trigger {
-                                cursor: help;
-                            }
-                        }
-                    }
-                }
-            }
+    .product-options-wrapper {
+        .product-option-info-trigger {
+            cursor: help;
         }
 
-        .field.date {
-            legend {
-                span.product-option-info-trigger {
-                    cursor: help;
-                }
+        .product-option-info-dialog {
+            position: relative;
+
+            > .option-info,
+            > .option-value-info {
+                background-color: @option-info__background;
+                background-size: cover;
+                border: 1px solid @option-info__border-color;
+                left: -275px;
+                margin: 0;
+                min-height: 234px;
+                padding: 10px;
+                position: absolute;
+                top: -60px;
+                width: 234px;
+                z-index: 9999;
+            }
+
+            .option-info-content,
+            .option-value-info-content {
+                background-color: @option-info-text__background;
+                bottom: 0;
+                left: 0;
+                padding: 10px;
+                position: absolute;
+                right: 0;
+            }
+
+            .option-info-headline,
+            .option-value-info-headline {
+                font-size: 115%;
+                font-weight: 600;
+            }
+
+            .option-info-description,
+            .option-value-info-description {
+                font-size: 85%;
             }
         }
+    }
+}
 
-        .fieldset {
-            .mage-dropdown-dialog {
-                position: relative;
-
-                > .option-info, > .option-value-info {
-                    position: absolute;
-                    border: 1px solid #cccccc;
-                    margin: 0;
-                    padding: 10px;
-                    z-index: 9999;
-                    width: 234px;
-                    min-height: 234px;
-                    left: -275px;
-                    background-color: #fff;
-                    background-size: cover;
-
-                    > .option-info-content, > .option-value-info-content {
-                        position: absolute;
-                        left: 10px;
-                        bottom: 0;
-
-                        label {
-                            font-weight: 600;
-                            font-size: 115%;
-                            margin-bottom: 0;
-                        }
-
-                        p {
-                            margin: 0 0 10px 0;
-                            font-size: 85%;
-                        }
-                    }
-                }
-
-                > .option-info {
-                    top: -60px;
-                }
-
-                > .option-value-info {
-                    top: -40px;
-                }
+.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
+    .product-options-wrapper {
+        .product-option-info-dialog {
+            > .option-info,
+            > .option-value-info {
+                left: 0;
+                top: 0;
             }
         }
     }

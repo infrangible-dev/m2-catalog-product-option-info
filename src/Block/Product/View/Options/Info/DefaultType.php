@@ -2,58 +2,67 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\CatalogProductOptionInfo\Block\Product\View\Options\Info;
-
-use FeWeDev\Base\Variables;
-use Magento\Catalog\Model\Product\Option;
-use Magento\Catalog\Model\Product\Option\Value;
-use Magento\Framework\View\Element\Template;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
-class DefaultType extends Template
+
+namespace Infrangible\CatalogProductOptionInfo\Block\Product\View\Options\Info;
+
+use LogicException;
+use Magento\Catalog\Api\Data\ProductCustomOptionValuesInterface;
+use Magento\Catalog\Model\Product\Option;
+use Magento\Framework\DataObject;
+use Magento\Framework\View\Element\AbstractBlock;
+
+/**
+ * Shows the info boxes of an option and its values.
+ */
+class DefaultType extends AbstractInfo
 {
-    /** @var Variables */
-    protected $variables;
-
-    public function __construct(Template\Context $context, Variables $variables, array $data = [])
-    {
-        parent::__construct(
-            $context,
-            $data
-        );
-
-        $this->variables = $variables;
-    }
-
+    /**
+     * Returns the option.
+     *
+     * @return Option
+     */
     public function getOption(): Option
     {
-        return $this->getData('option');
+        $option = $this->getData('option');
+
+        if (! $option instanceof Option) {
+            throw new LogicException('No option');
+        }
+
+        return $option;
     }
 
-    public function hasInfo(): bool
+    /**
+     * Returns the option with the info box.
+     *
+     * @return DataObject
+     */
+    protected function getInfoObject(): DataObject
     {
-        $option = $this->getOption();
-
-        $headline = $option->getData('headline');
-        $description = $option->getData('description');
-        $image = $option->getData('image');
-
-        return ! $this->variables->isEmpty($headline) || ! $this->variables->isEmpty($description) ||
-            ! $this->variables->isEmpty($image);
+        return $this->getOption();
     }
 
-    public function getOptionValueInfoHtml(Value $optionValue): string
+    /**
+     * Returns the info box of an option value.
+     *
+     * @param ProductCustomOptionValuesInterface $optionValue
+     *
+     * @return string
+     */
+    public function getOptionValueInfoHtml(ProductCustomOptionValuesInterface $optionValue): string
     {
         $renderer = $this->getChildBlock('value');
 
-        $renderer->setData(
-            'option_value',
-            $optionValue
-        );
+        if (! $renderer instanceof AbstractBlock) {
+            return '';
+        }
+
+        $renderer->setData('option_value', $optionValue);
 
         return $renderer->toHtml();
     }

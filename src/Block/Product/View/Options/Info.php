@@ -2,65 +2,96 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductOptionInfo\Block\Product\View\Options;
 
-use Infrangible\CatalogProductOptionInfo\Helper\Data;
 use Infrangible\Core\Helper\Registry;
 use LogicException;
 use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\Product\Option;
+use Magento\Framework\View\Element\AbstractBlock;
 use Magento\Framework\View\Element\Template;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Adds the info boxes of all options to the product page.
  */
 class Info extends Template
 {
-    /** @var Registry */
-    protected $registryHelper;
-
-    /** @var Data */
-    protected $helper;
-
-    /** @var Product */
-    private $product;
-
-    public function __construct(Template\Context $context, Registry $registryHelper, Data $helper, array $data = [])
-    {
-        parent::__construct(
-            $context,
-            $data
-        );
-
-        $this->registryHelper = $registryHelper;
-        $this->helper = $helper;
+    /**
+     * @param Template\Context $context
+     * @param Registry $registryHelper
+     * @param array $data
+     *
+     * @phpstan-param array<string, mixed> $data
+     */
+    public function __construct(
+        Template\Context $context,
+        protected Registry $registryHelper,
+        array $data = []
+    ) {
+        parent::__construct($context, $data);
     }
 
+    /**
+     * Returns the product of the page.
+     *
+     * @return Product
+     */
     public function getProduct(): Product
     {
-        if (! $this->product) {
-            if ($this->registryHelper->registry('current_product')) {
-                $this->product = $this->registryHelper->registry('current_product');
-            } else {
-                throw new LogicException('Product is not defined');
+        $product = $this->registryHelper->registry('current_product');
+
+        if (! $product instanceof Product) {
+            throw new LogicException('Product is not defined');
+        }
+
+        return $product;
+    }
+
+    /**
+     * Returns the info boxes of all options and their values, or nothing if there are none.
+     *
+     * @return string
+     */
+    public function getOptionsInfoHtml(): string
+    {
+        $html = '';
+
+        foreach ($this->getProduct()->getOptions() ?? [] as $option) {
+            if ($option instanceof Option) {
+                $html .= $this->getOptionInfoHtml($option);
             }
         }
 
-        return $this->product;
+        return trim($html);
     }
 
-    public function getOptions(): ?array
-    {
-        return $this->getProduct()->getOptions();
-    }
-
+    /**
+     * Returns the info boxes of an option and its values.
+     *
+     * A child block can render the options of a group, for example "select", instead of the default one.
+     *
+     * @param Option $option
+     *
+     * @return string
+     */
     public function getOptionInfoHtml(Option $option): string
     {
-        return $this->helper->getOptionInfoHtml(
-            $this,
-            $option
-        );
+        $group = $option->getGroupByType($option->getType());
+
+        $renderer = ($group === '' ? false : $this->getChildBlock($group)) ?: $this->getChildBlock('default');
+
+        if (! $renderer instanceof AbstractBlock) {
+            return '';
+        }
+
+        $renderer->setData('option', $option);
+
+        return $renderer->toHtml();
     }
 }

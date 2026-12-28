@@ -2,166 +2,128 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductOptionInfo\Plugin\Catalog\Ui\DataProvider\Product\Form\Modifier;
 
 use FeWeDev\Base\Arrays;
+use Infrangible\CatalogProductOptionInfo\Model\Info;
+use Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions as CustomOptionsModifier;
+use Magento\Framework\Phrase;
 use Magento\Ui\Component\Form\Element\DataType\Text;
 use Magento\Ui\Component\Form\Element\Input;
 use Magento\Ui\Component\Form\Field;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Adds the fields for the info boxes to the options and their values in the product form.
  */
 class CustomOptions
 {
-    public const FIELD_HEADLINE_NAME = 'headline';
-
-    public const FIELD_DESCRIPTION_NAME = 'description';
-
-    public const FIELD_IMAGE_NAME = 'image';
-
-    /** @var Arrays */
-    protected $arrays;
-
-    public function __construct(Arrays $arrays)
+    /**
+     * @param Arrays $arrays
+     */
+    public function __construct(protected Arrays $arrays)
     {
-        $this->arrays = $arrays;
     }
 
     /**
+     * Adds the fields.
+     *
+     * @param CustomOptionsModifier $subject
+     * @param array $meta
+     *
+     * @phpstan-param array<int|string, mixed> $meta
+     *
+     * @return array
+     * @phpstan-return array<int|string, mixed>
+     *
      * @noinspection PhpUnusedParameterInspection
      */
-    public function afterModifyMeta(
-        \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions $subject,
-        array $meta
-    ): array {
-        $meta = $this->arrays->addDeepValue(
+    public function afterModifyMeta(CustomOptionsModifier $subject, array $meta): array
+    {
+        $optionPath = [
+            CustomOptionsModifier::GROUP_CUSTOM_OPTIONS_NAME,
+            'children',
+            CustomOptionsModifier::GRID_OPTIONS_NAME,
+            'children',
+            'record',
+            'children',
+            CustomOptionsModifier::CONTAINER_OPTION,
+            'children'
+        ];
+
+        $meta = $this->addFields(
             $meta,
-            [
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GROUP_CUSTOM_OPTIONS_NAME,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_OPTIONS_NAME,
-                'children',
-                'record',
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_OPTION,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_COMMON_NAME,
-                'children',
-                static::FIELD_HEADLINE_NAME
-            ],
-            $this->getHeadlineFieldConfig(60)
+            [...$optionPath, CustomOptionsModifier::CONTAINER_COMMON_NAME, 'children'],
+            60
         );
 
-        $meta = $this->arrays->addDeepValue(
+        return $this->addFields(
             $meta,
-            [
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GROUP_CUSTOM_OPTIONS_NAME,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_OPTIONS_NAME,
-                'children',
-                'record',
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_OPTION,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_COMMON_NAME,
-                'children',
-                static::FIELD_DESCRIPTION_NAME
-            ],
-            $this->getDescriptionFieldConfig(70)
-        );
-
-        $meta = $this->arrays->addDeepValue(
-            $meta,
-            [
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GROUP_CUSTOM_OPTIONS_NAME,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_OPTIONS_NAME,
-                'children',
-                'record',
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_OPTION,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_COMMON_NAME,
-                'children',
-                static::FIELD_IMAGE_NAME
-            ],
-            $this->getImageFieldConfig(80)
-        );
-
-        $meta = $this->arrays->addDeepValue(
-            $meta,
-            [
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GROUP_CUSTOM_OPTIONS_NAME,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_OPTIONS_NAME,
-                'children',
-                'record',
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_OPTION,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_TYPE_SELECT_NAME,
-                'children',
-                'record',
-                'children',
-                static::FIELD_HEADLINE_NAME
-            ],
-            $this->getHeadlineFieldConfig(80)
-        );
-
-        $meta = $this->arrays->addDeepValue(
-            $meta,
-            [
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GROUP_CUSTOM_OPTIONS_NAME,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_OPTIONS_NAME,
-                'children',
-                'record',
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_OPTION,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_TYPE_SELECT_NAME,
-                'children',
-                'record',
-                'children',
-                static::FIELD_DESCRIPTION_NAME
-            ],
-            $this->getDescriptionFieldConfig(90)
-        );
-
-        return $this->arrays->addDeepValue(
-            $meta,
-            [
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GROUP_CUSTOM_OPTIONS_NAME,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_OPTIONS_NAME,
-                'children',
-                'record',
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_OPTION,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_TYPE_SELECT_NAME,
-                'children',
-                'record',
-                'children',
-                static::FIELD_IMAGE_NAME
-            ],
-            $this->getImageFieldConfig(100)
+            [...$optionPath, CustomOptionsModifier::GRID_TYPE_SELECT_NAME, 'children', 'record', 'children'],
+            80
         );
     }
 
-    protected function getHeadlineFieldConfig(int $sortOrder): array
+    /**
+     * Adds the fields of an info box.
+     *
+     * @param array $meta
+     * @param array $path
+     * @param int $sortOrder
+     *
+     * @phpstan-param array<int|string, mixed> $meta
+     * @phpstan-param array<int, string> $path
+     *
+     * @return array
+     * @phpstan-return array<int|string, mixed>
+     */
+    private function addFields(array $meta, array $path, int $sortOrder): array
+    {
+        $configs = [
+            Info::FIELD_HEADLINE    => $this->getTextFieldConfig(
+                Info::FIELD_HEADLINE,
+                __('Info Headline'),
+                $sortOrder
+            ),
+            Info::FIELD_DESCRIPTION => $this->getTextFieldConfig(
+                Info::FIELD_DESCRIPTION,
+                __('Info Description'),
+                $sortOrder + 10
+            ),
+            Info::FIELD_IMAGE       => $this->getImageFieldConfig($sortOrder + 20)
+        ];
+
+        foreach ($configs as $fieldName => $config) {
+            $meta = $this->arrays->addDeepValue($meta, [...$path, $fieldName], $config);
+        }
+
+        return $meta;
+    }
+
+    /**
+     * Returns the configuration of a text field.
+     *
+     * @param string $fieldName
+     * @param Phrase $label
+     * @param int $sortOrder
+     *
+     * @return array<string, mixed>
+     */
+    protected function getTextFieldConfig(string $fieldName, Phrase $label, int $sortOrder): array
     {
         return [
             'arguments' => [
                 'data' => [
                     'config' => [
-                        'label'         => __('Info Headline'),
+                        'label'         => $label,
                         'componentType' => Field::NAME,
                         'formElement'   => Input::NAME,
-                        'dataScope'     => static::FIELD_HEADLINE_NAME,
+                        'dataScope'     => $fieldName,
                         'dataType'      => Text::NAME,
                         'sortOrder'     => $sortOrder
                     ]
@@ -170,24 +132,13 @@ class CustomOptions
         ];
     }
 
-    protected function getDescriptionFieldConfig(int $sortOrder): array
-    {
-        return [
-            'arguments' => [
-                'data' => [
-                    'config' => [
-                        'label'         => __('Info Description'),
-                        'componentType' => Field::NAME,
-                        'formElement'   => Input::NAME,
-                        'dataScope'     => static::FIELD_DESCRIPTION_NAME,
-                        'dataType'      => Text::NAME,
-                        'sortOrder'     => $sortOrder
-                    ]
-                ]
-            ]
-        ];
-    }
-
+    /**
+     * Returns the configuration of the field for the image.
+     *
+     * @param int $sortOrder
+     *
+     * @return array<string, mixed>
+     */
     protected function getImageFieldConfig(int $sortOrder): array
     {
         return [
@@ -196,15 +147,14 @@ class CustomOptions
                     'config' => [
                         'label'             => __('Info Image'),
                         'componentType'     => Field::NAME,
-                        'dataScope'         => static::FIELD_IMAGE_NAME,
+                        'dataScope'         => Info::FIELD_IMAGE,
                         'dataType'          => Text::NAME,
                         'sortOrder'         => $sortOrder,
                         'formElement'       => 'imageUploader',
                         'elementTmpl'       => 'ui/form/element/uploader/image',
                         'previewTmpl'       => 'Magento_Catalog/image-preview',
-                        'uploaderConfig'    => [
-                            'url' => 'product_option_info/image/upload'
-                        ],
+                        'allowedExtensions' => 'jpg jpeg png gif',
+                        'uploaderConfig'    => ['url' => 'product_option_info/image/upload'],
                         'additionalClasses' => 'catalog-product-option-info-image'
                     ]
                 ]

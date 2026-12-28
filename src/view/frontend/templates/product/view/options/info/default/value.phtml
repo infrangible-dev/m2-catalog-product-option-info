@@ -2,28 +2,37 @@
 
 declare(strict_types=1);
 
-use Infrangible\CatalogProductOptionInfo\Block\Product\View\Options\Info\DefaultType\Value;
-use Magento\Framework\View\TemplateEngine\Php;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
 
-/** @var Php $this */
+use Infrangible\CatalogProductOptionInfo\Block\Product\View\Options\Info\DefaultType\Value;
+use Magento\Framework\Escaper;
+
+/** @var Escaper $escaper */
 /** @var Value $block */
 
 $optionValue = $block->getOptionValue();
+$infoId = $optionValue->getData('option_id') . '-' . $optionValue->getId();
+$imageUrl = $block->getImageUrl();
 ?>
-
 <?php if ($block->hasInfo()): ?>
     <div class="option-value-info"
-         id="option-value-info-<?= $optionValue->getOptionId(); ?>-<?= $optionValue->getId(); ?>"
-         style="display: none; <?php if ($optionValue->getData('image')): ?>background-image: url('<?= $optionValue->getData('image')[0]['url']; ?>');<?php endif; ?>">
-        <div class="option-value-info-content">
-            <label><?= $optionValue->getData('headline'); ?></label>
-            <p><?= $optionValue->getData('description'); ?></p>
-        </div>
+         id="option-value-info-<?= $escaper->escapeHtmlAttr($infoId) ?>"
+         role="tooltip"
+         style="display: none;<?php if ($imageUrl): ?>
+             background-image: url('<?= $escaper->escapeHtmlAttr($imageUrl) ?>');<?php endif; ?>">
+        <?php if ($block->hasText()): ?>
+            <div class="option-value-info-content">
+                <div class="option-value-info-headline">
+                    <?= /* @noEscape */ $escaper->escapeHtml($block->getHeadline(), $block->getAllowedTags()) ?>
+                </div>
+                <div class="option-value-info-description">
+                    <?= /* @noEscape */ $escaper->escapeHtml($block->getDescription(), $block->getAllowedTags()) ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 <?php endif; ?>

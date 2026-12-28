@@ -2,45 +2,47 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\CatalogProductOptionInfo\Block\Product\View\Options\Info\DefaultType;
-
-use FeWeDev\Base\Variables;
-use Magento\Framework\View\Element\Template;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
-class Value extends Template
+
+namespace Infrangible\CatalogProductOptionInfo\Block\Product\View\Options\Info\DefaultType;
+
+use Infrangible\CatalogProductOptionInfo\Block\Product\View\Options\Info\AbstractInfo;
+use LogicException;
+use Magento\Catalog\Model\Product\Option\Value as OptionValue;
+use Magento\Framework\DataObject;
+
+/**
+ * Shows the info box of an option value.
+ */
+class Value extends AbstractInfo
 {
-    /** @var Variables */
-    protected $variables;
-
-    public function __construct(Template\Context $context, Variables $variables, array $data = [])
+    /**
+     * Returns the option value.
+     *
+     * @return OptionValue
+     */
+    public function getOptionValue(): OptionValue
     {
-        parent::__construct(
-            $context,
-            $data
-        );
+        $optionValue = $this->getData('option_value');
 
-        $this->variables = $variables;
+        if (! $optionValue instanceof OptionValue) {
+            throw new LogicException('No option value');
+        }
+
+        return $optionValue;
     }
 
-    public function getOptionValue(): \Magento\Catalog\Model\Product\Option\Value
+    /**
+     * Returns the option value with the info box.
+     *
+     * @return DataObject
+     */
+    protected function getInfoObject(): DataObject
     {
-        return $this->getData('option_value');
-    }
-
-    public function hasInfo(): bool
-    {
-        $optionValue = $this->getOptionValue();
-
-        $headline = $optionValue->getData('headline');
-        $description = $optionValue->getData('description');
-        $image = $optionValue->getData('image');
-
-        return ! $this->variables->isEmpty($headline) || ! $this->variables->isEmpty($description) ||
-            ! $this->variables->isEmpty($image);
+        return $this->getOptionValue();
     }
 }
