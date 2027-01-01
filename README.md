@@ -33,6 +33,12 @@ The boxes have the classes `option-info` and `option-value-info`, and contain el
 `option-info-headline` and `option-info-description`, or `option-value-info-headline` and
 `option-value-info-description`.
 
+## Hyvä
+
+For stores with a Hyvä theme, install
+[Infrangible Catalog Product Option Info Hyvä](https://www.infrangible.dev/modules/catalog-product-option-info-hyva)
+(`infrangible/m2-catalog-product-option-info-hyva`) as well.
+
 ## Requirements
 
 - Magento Open Source or Adobe Commerce 2.4.6 or newer
